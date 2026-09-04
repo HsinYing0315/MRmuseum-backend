@@ -2,6 +2,7 @@ import requests
 import uvicorn
 from pydantic import BaseModel
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from __init__ import create_app
 from controllers.visitor import visitor_router
@@ -10,14 +11,17 @@ from controllers.exhibit.time import time_router
 from controllers.exhibit.exhibit import exhibit_router
 from controllers.interaction import interaction_router
 from controllers.questionnaire import questionnaire_router
+from controllers.photo import photo_router
 
 app = create_app()
+app.mount('/static', StaticFiles(directory='static'), name='static')
 app.include_router(visitor_router)
 app.include_router(area_router)
 app.include_router(time_router)
 app.include_router(exhibit_router)
 app.include_router(interaction_router)
 app.include_router(questionnaire_router)
+app.include_router(photo_router)
 
 @app.get('/')
 def index():
@@ -32,7 +36,7 @@ def translate(translateRequest: TranslateRequest):
         'text': translateRequest.query,
         'target_language': translateRequest.lang
     }
-    response = requests.post('http://140.119.19.21:5001/api/translate', json=request)
+    response = requests.post('http://140.119.19.195:5001/api/translate', json=request)
 
     return JSONResponse(content=response.json())
 
@@ -50,7 +54,7 @@ def ask_AI(generateRequest: GenerateRequest):
         'is_rag': True
     }
         
-    response = requests.post('http://140.119.19.21:5001/api/generate', json=query)
+    response = requests.post('http://140.119.19.195:5001/api/generate', json=query)
     
     return JSONResponse(content=response.json().get('response'))
 
@@ -71,7 +75,7 @@ def interact_NPC_controller(NPCrequest: NPCRequest):
         'is_rag': NPCrequest.is_rag
     }
     
-    response = requests.post('http://140.119.19.21:5001/api/npc/ask', json=request)
+    response = requests.post('http://140.119.19.195:5001/api/npc/ask', json=request)
     
     return JSONResponse(content=response.json().get('response'))
     
